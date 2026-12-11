@@ -384,7 +384,7 @@ function generateMemoryPosition(score: number, forcedGridSize?: number): Challen
 
   const icons = ['🔴', '💎', '⭐', '⚡', '🔥', '👑', '🎯'];
   const targetIcon = icons[Math.floor(Math.random() * icons.length)];
-  const durationMs = getDynamicDuration(10000, score, 10000);
+  const durationMs = getDynamicDuration(15000, score, 15000);
 
   return {
     id,
@@ -1445,7 +1445,7 @@ export const MECHANICS_CATALOG: MechanicDefinition[] = [
 
 export function generateGreenCircle(score: number): Challenge {
   const id = `green_circle_${Date.now()}_${Math.random()}`;
-  const durationMs = getDynamicDuration(10000, score, 10000);
+  const durationMs = getDynamicDuration(15000, score, 15000);
   // Tension delay between 900ms and 2700ms before flashing bright neon green
   const delayMs = 900 + Math.floor(Math.random() * 1800);
 

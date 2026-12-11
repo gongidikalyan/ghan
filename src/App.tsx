@@ -1,6 +1,6 @@
 /**
  * SPEED N TENSION: Fast-paced mobile reaction & attention arcade game.
- * 3 lives per run. Fixed 10-second timer per micro-challenge. Optional rewarded ad protection across all 3 lives.
+ * 3 lives per run. Fixed 15-second timer per micro-challenge. Optional rewarded ad protection across all 3 lives.
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -151,7 +151,7 @@ export default function App() {
   const maxRunComboRef = useRef<number>(0);
 
   const timerRef = useRef<number | null>(null);
-  const timeRemainingRef = useRef<number>(10000);
+  const timeRemainingRef = useRef<number>(15000);
   const lastTickTimeRef = useRef<number>(performance.now());
   const isResolvedRef = useRef<boolean>(false);
   const livesRef = useRef<number>(MAX_LIVES);
@@ -522,7 +522,7 @@ export default function App() {
     isResolvedRef.current = true;
     setInputLocked(true);
 
-    const reactionMs = Math.max(120, Math.min(10000, performance.now() - challengeShownAtRef.current));
+    const reactionMs = Math.max(120, Math.min(15000, performance.now() - challengeShownAtRef.current));
     runCorrectCountRef.current += 1;
     runTotalReactionMsRef.current += reactionMs;
 

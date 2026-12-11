@@ -365,7 +365,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <div className="text-sm leading-relaxed space-y-2 opacity-90">
                 <p>
                   <strong>Speed N Tension</strong> is a fast-paced reflex, timing, and precision
-                  arcade game featuring 211 unique micro-challenges, 3 lives per run, and 10-second
+                  arcade game featuring 211 unique micro-challenges, 3 lives per run, and 15-second
                   tension timers.
                 </p>
                 <p className="text-xs opacity-75">Version 1.0 · Built for rapid mobile play</p>

@@ -2,7 +2,7 @@ import { DifficultyLevel } from '../types/game';
 
 /**
  * Dynamic Difficulty System for Speed n Tension
- * Fixed 10-second countdown per challenge, with speed & points scaling by difficulty level.
+ * Fixed 15-second countdown per challenge, with speed & points scaling by difficulty level.
  */
 
 export interface DifficultyInfo {
@@ -76,9 +76,9 @@ export function getSpeedMultiplier(progressCount: number, difficulty: Difficulty
 }
 
 /**
- * Fixed 10-second countdown timer applied to every challenge.
+ * Fixed 15-second countdown timer applied to every challenge.
  */
-export const CHALLENGE_TIMER_MS = 10000;
+export const CHALLENGE_TIMER_MS = 15000;
 
 export function getDynamicDuration(
   _baseDurationMs: number = CHALLENGE_TIMER_MS,

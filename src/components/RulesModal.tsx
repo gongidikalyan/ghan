@@ -149,7 +149,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ colorMode, isOpen, onClo
                 <strong className={isLight ? 'text-pink-950 font-bold' : 'text-white font-bold'}>
                   3 LIVES &amp; LIFE PROTECTION:
                 </strong>{' '}
-                Every run gives you 3 lives and 10 seconds per challenge. On any slip, you can optionally watch an ad to keep all remaining lives safe, or use 1 life and keep going!
+                Every run gives you 3 lives and 15 seconds per challenge. On any slip, you can optionally watch an ad to keep all remaining lives safe, or use 1 life and keep going!
               </p>
             </div>
 
