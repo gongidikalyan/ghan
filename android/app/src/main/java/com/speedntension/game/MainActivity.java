@@ -30,7 +30,7 @@ public class MainActivity extends BridgeActivity {
     private static final String LIVE_AD_UNIT_ID = "ca-app-pub-5776267944392683/8620193138";
     private static final String LIVE_REWARDED_AD_UNIT_ID = "ca-app-pub-5776267944392683/7428238224";
 
-    private static final int LIGHT_BG_COLOR = Color.parseColor("#f8fafc");
+    private static final int LIGHT_BG_COLOR = Color.parseColor("#09061b");
 
     private InterstitialAd mInterstitialAd;
     private boolean mIsLoadingAd = false;

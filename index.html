@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="h-full light">
+<html lang="en" class="h-full dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -10,9 +10,9 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="theme-color" content="#f8fafc" />
-    <meta name="color-scheme" content="light" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#09061b" />
+    <meta name="color-scheme" content="dark" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="format-detection" content="telephone=no" />
@@ -21,22 +21,22 @@
         try {
           var raw = localStorage.getItem('snt_settings');
           var parsed = raw ? JSON.parse(raw) : null;
-          var isDark = parsed ? parsed.colorMode === 'dark' : true;
+          var isLight = parsed && parsed.colorMode === 'light';
           var doc = document.documentElement;
-          if (isDark) {
-            doc.classList.remove('light');
-            doc.classList.add('dark');
-            doc.style.backgroundColor = '#020617';
-            doc.style.colorScheme = 'dark';
-            var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', '#020617');
-          } else {
+          if (isLight) {
             doc.classList.remove('dark');
             doc.classList.add('light');
-            doc.style.backgroundColor = '#f8fafc';
+            doc.style.backgroundColor = '#f5f3ff';
             doc.style.colorScheme = 'light';
             var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', '#f8fafc');
+            if (meta) meta.setAttribute('content', '#f5f3ff');
+          } else {
+            doc.classList.remove('light');
+            doc.classList.add('dark');
+            doc.style.backgroundColor = '#09061b';
+            doc.style.colorScheme = 'dark';
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#09061b');
           }
         } catch (e) {}
       })();

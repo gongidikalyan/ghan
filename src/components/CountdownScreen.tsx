@@ -32,11 +32,10 @@ export const CountdownScreen: React.FC<CountdownScreenProps> = ({
       soundManager.playCountdownTick();
     }
 
-    const stepDuration = quickCountdown ? 450 : 550;
-    let timer: NodeJS.Timeout | null = null;
+    const stepDuration = quickCountdown ? 420 : 520;
+    let timer: ReturnType<typeof setTimeout> | null = null;
 
     const scheduleStep = () => {
-      // If document is in background or ad is open, pause countdown
       if (document.hidden || document.visibilityState === 'hidden') {
         return;
       }
@@ -69,22 +68,36 @@ export const CountdownScreen: React.FC<CountdownScreenProps> = ({
   const isGo = currentText === 'GO!';
 
   return (
-    <div className="flex-1 w-full flex flex-col items-center justify-center z-10">
-      <div
-        key={currentText}
-        className={`text-7xl sm:text-9xl font-black font-display tracking-tight uppercase select-none transition-transform animate-scale-up ${
-          isGo 
-            ? 'text-emerald-500 drop-shadow-[0_0_35px_rgba(16,185,129,0.5)]' 
-            : isLight
-            ? 'text-slate-900 drop-shadow-[0_2px_10px_rgba(0,0,0,0.1)]'
-            : 'text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.4)]'
+    <div className="flex-1 w-full flex flex-col items-center justify-center z-10 px-6">
+      <div className="relative flex items-center justify-center">
+        {/* Neon glow ring behind countdown */}
+        <div
+          className={`w-48 h-48 rounded-full border-4 flex items-center justify-center transition-all ${
+            isGo
+              ? 'border-emerald-400/80 shadow-[0_0_50px_rgba(34,255,102,0.55)] bg-emerald-500/10'
+              : 'border-pink-500/75 shadow-[0_0_45px_rgba(255,30,122,0.45)] bg-pink-500/10'
+          }`}
+        >
+          <div
+            key={currentText}
+            className={`text-7xl sm:text-8xl font-black font-display italic tracking-tight uppercase select-none animate-scale-up ${
+              isGo
+                ? 'text-[#34ff78] drop-shadow-[0_0_24px_rgba(52,255,120,0.75)]'
+                : isLight
+                ? 'text-slate-900'
+                : 'text-white drop-shadow-[0_0_22px_rgba(255,30,122,0.65)]'
+            }`}
+          >
+            {currentText}
+          </div>
+        </div>
+      </div>
+
+      <p
+        className={`mt-7 text-xs uppercase tracking-[0.25em] font-bold ${
+          isLight ? 'text-violet-700/80' : 'text-violet-200/80'
         }`}
       >
-        {currentText}
-      </div>
-      <p className={`mt-6 text-xs uppercase tracking-widest font-semibold ${
-        isLight ? 'text-slate-500' : 'text-slate-500'
-      }`}>
         Stay Focused
       </p>
     </div>

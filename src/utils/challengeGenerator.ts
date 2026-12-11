@@ -1,5 +1,6 @@
 import {
   Challenge,
+  ChallengeModeId,
   ChallengeType,
   ColorTapItem,
   Direction,
@@ -1428,7 +1429,81 @@ export const MECHANICS_CATALOG: MechanicDefinition[] = [
 
   // 181 - 210: 30 Brand-New Interactive Mechanisms across 6 New Engines
   ...NEW_30_MECHANICS,
+
+  // 211: Iconic Neon Green Circle Reflex
+  {
+    index: 211,
+    id: 'mech_green_circle_reflex',
+    name: 'Tap the Green Target',
+    icon: '🟢',
+    category: 'Reflex',
+    summary: 'Wait for the neon circle to turn green, then tap instantly!',
+    type: 'green_circle',
+    generator: (s) => generateGreenCircle(s),
+  },
 ];
+
+export function generateGreenCircle(score: number): Challenge {
+  const id = `green_circle_${Date.now()}_${Math.random()}`;
+  const durationMs = getDynamicDuration(10000, score, 10000);
+  // Tension delay between 900ms and 2700ms before flashing bright neon green
+  const delayMs = 900 + Math.floor(Math.random() * 1800);
+
+  return {
+    id,
+    type: 'green_circle',
+    mechanicIndex: 211,
+    mechanicName: 'Tap the Green Target',
+    mechanicIcon: '🟢',
+    title: 'TAP THE TARGET',
+    instruction: 'Tap when the circle turns green!',
+    durationMs,
+    payload: {
+      type: 'green_circle',
+      data: {
+        delayMs,
+        promptLabel: 'Tap when the circle turns green!',
+      },
+    },
+  };
+}
+
+const MODE_ALLOWED_TYPES: Record<ChallengeModeId, ChallengeType[] | null> = {
+  all: null,
+  daily: null,
+  tap_target: [
+    'green_circle',
+    'color_tap',
+    'dont_touch',
+    'find_odd',
+    'rock_paper_scissors',
+    'shape_match',
+  ],
+  stop_box: [
+    'stop_target',
+    'tension_meter',
+    'hold_release',
+    'dial_rotate',
+    'slider_match',
+  ],
+  timer_zone: [
+    'quick_math',
+    'tap_count',
+    'memory_position',
+    'word_reflex',
+    'code_puzzle',
+    'order_sequence',
+    'dual_reflex',
+  ],
+  quick_move: [
+    'floating_target',
+    'lane_action',
+    'swipe_direction',
+    'pattern_grid',
+    'wire_switch',
+    'choice_hazard',
+  ],
+};
 
 /**
  * MechanicsDeckManager: Infinite Shuffled Bag of 210 Unique Mechanics.
@@ -1580,10 +1655,37 @@ class MechanicsDeckManager {
 export const mechanicsDeckManager = new MechanicsDeckManager();
 
 /**
- * Generates the next challenge drawn directly from the 180-card shuffled deck.
- * Guaranteed variety: each of the 180 mechanics appears in order before any repeat!
+ * Generates the next challenge drawn from the 211-card shuffled deck or filtered by selected mode.
  */
-export function generateNextChallenge(score: number, lastType?: ChallengeType): Challenge {
+export function generateNextChallenge(
+  score: number,
+  lastType?: ChallengeType,
+  modeId: ChallengeModeId = 'all',
+  isFirstInRun: boolean = false
+): Challenge {
+  // Always open Tap the Target with the iconic glowing green circle reflex challenge
+  if (modeId === 'tap_target' && isFirstInRun) {
+    return generateGreenCircle(score);
+  }
+
+  const allowedTypes = MODE_ALLOWED_TYPES[modeId];
+  if (allowedTypes && allowedTypes.length > 0) {
+    // In tap_target mode, give green_circle an extra presence (30%) so the signature mechanic feels prominent
+    if (modeId === 'tap_target' && lastType !== 'green_circle' && Math.random() < 0.35) {
+      return generateGreenCircle(score);
+    }
+
+    const pool = MECHANICS_CATALOG.filter((m) => allowedTypes.includes(m.type));
+    const filteredNoRepeat = lastType ? pool.filter((m) => m.type !== lastType) : pool;
+    const candidates = filteredNoRepeat.length > 0 ? filteredNoRepeat : pool;
+    const mechanic = candidates[Math.floor(Math.random() * candidates.length)];
+    const challenge = mechanic.generator(score);
+    challenge.mechanicIndex = mechanic.index;
+    challenge.mechanicName = mechanic.name;
+    challenge.mechanicIcon = mechanic.icon;
+    return challenge;
+  }
+
   const mechanic = mechanicsDeckManager.drawNextMechanic(lastType);
   const challenge = mechanic.generator(score);
 

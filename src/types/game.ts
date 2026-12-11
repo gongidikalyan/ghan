@@ -23,14 +23,31 @@ export type ChallengeType =
   | 'pattern_grid'
   | 'slider_match'
   | 'word_reflex'
-  | 'dual_reflex';
+  | 'dual_reflex'
+  | 'green_circle';
 
-export type GameScreen = 
-  | 'SPLASH' 
-  | 'HOME' 
-  | 'COUNTDOWN' 
-  | 'PLAYING' 
+export type GameScreen =
+  | 'SPLASH'
+  | 'HOME'
+  | 'SELECT_CHALLENGE'
+  | 'STATS'
+  | 'ACHIEVEMENTS'
+  | 'SETTINGS'
+  | 'COUNTDOWN'
+  | 'PLAYING'
   | 'GAME_OVER';
+
+export type DifficultyLevel = 'easy' | 'medium' | 'hard' | 'extreme';
+
+export type ChallengeCategoryFilter = 'all' | 'reflex' | 'timing' | 'precision';
+
+export type ChallengeModeId =
+  | 'all'
+  | 'tap_target'
+  | 'stop_box'
+  | 'timer_zone'
+  | 'quick_move'
+  | 'daily';
 
 export interface BaseChallenge {
   id: string;
@@ -330,6 +347,12 @@ export interface DualReflexPayload {
   hint: string;
 }
 
+// 13. Green Circle Reflex (Wait for neon ring target to turn green, then tap fast)
+export interface GreenCirclePayload {
+  delayMs: number;
+  promptLabel: string;
+}
+
 export type ChallengePayload = 
   | { type: 'color_tap'; data: ColorTapPayload }
   | { type: 'dont_touch'; data: DontTouchPayload }
@@ -353,7 +376,8 @@ export type ChallengePayload =
   | { type: 'pattern_grid'; data: PatternGridPayload }
   | { type: 'slider_match'; data: SliderMatchPayload }
   | { type: 'word_reflex'; data: WordReflexPayload }
-  | { type: 'dual_reflex'; data: DualReflexPayload };
+  | { type: 'dual_reflex'; data: DualReflexPayload }
+  | { type: 'green_circle'; data: GreenCirclePayload };
 
 export interface Challenge extends BaseChallenge {
   payload: ChallengePayload;
@@ -364,6 +388,14 @@ export interface UserStats {
   gamesPlayed: number;
   totalScore: number;
   bestCombo: number;
+  coins: number;
+  totalCorrect: number;
+  totalAttempts: number;
+  totalReactionMs: number;
+  modeBestScores: Record<string, number>;
+  lastDailyCompletedDate: string | null;
+  dailyStreak: number;
+  unlockedAchievements: string[];
   challengesCompleted: Record<string, number>;
 }
 
@@ -378,4 +410,5 @@ export interface GameSettings {
   quickCountdown: boolean;
   colorMode: ColorMode;
   theme: ThemeId;
+  difficulty: DifficultyLevel;
 }

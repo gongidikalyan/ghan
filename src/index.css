@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
@@ -7,17 +8,22 @@
     --font-mono: 'JetBrains Mono', monospace;
   }
 
-  
+  html.dark, html.dark body, html.dark #root {
+    background-color: #09061b;
+    color: #f8fafc;
+    color-scheme: dark;
+  }
+
   html.light, html.light body, html.light #root {
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #f5f3ff;
+    color: #130f2e;
     color-scheme: light;
   }
 
   html, body, #root {
-    background-color: #f8fafc;
-    color: #0f172a;
-    color-scheme: light;
+    background-color: #09061b;
+    color: #f8fafc;
+    color-scheme: dark;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -32,7 +38,6 @@
   * {
     -webkit-tap-highlight-color: transparent !important;
     -webkit-focus-ring-color: transparent !important;
-    outline: none !important;
   }
 
   body {
@@ -53,9 +58,35 @@
   }
 }
 
+/* Neon Arcade Signature Gradients & Glows */
+.neon-pink-cta {
+  background: linear-gradient(90deg, #ff1e7a 0%, #f41f86 50%, #d91469 100%);
+  box-shadow:
+    0 0 26px rgba(255, 30, 122, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.neon-pink-cta:hover {
+  box-shadow:
+    0 0 34px rgba(255, 30, 122, 0.72),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+
+.neon-card-dark {
+  background: linear-gradient(180deg, rgba(31, 23, 74, 0.92) 0%, rgba(19, 14, 48, 0.94) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  box-shadow: 0 10px 28px rgba(4, 2, 18, 0.55);
+}
+
+.neon-modal-frame {
+  background: linear-gradient(180deg, rgba(33, 21, 79, 0.98) 0%, rgba(18, 12, 46, 0.99) 100%);
+  border: 1.5px solid rgba(255, 62, 157, 0.75);
+  box-shadow:
+    0 0 38px rgba(255, 30, 122, 0.35),
+    0 20px 50px rgba(4, 2, 18, 0.8);
+}
+
 /* Pure 2D High-Performance Animations (Zero Android WebView Compositor Flicker) */
-
-
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-6px); }
@@ -79,7 +110,7 @@
 }
 
 .flash-red-overlay {
-  background-color: rgba(239, 68, 68, 0.45);
+  background-color: rgba(255, 30, 100, 0.4);
   animation: flash-red 0.35s ease-out;
 }
 
@@ -89,7 +120,7 @@
 }
 
 @keyframes scale-up {
-  0% { transform: scale(0.7); opacity: 0.6; }
+  0% { transform: scale(0.75); opacity: 0.5; }
   100% { transform: scale(1); opacity: 1; }
 }
 
@@ -98,10 +129,32 @@
   100% { opacity: 1; }
 }
 
+@keyframes pulse-ring {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
 .animate-scale-up {
-  animation: scale-up 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: scale-up 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-fade-in {
-  animation: fade-in 0.2s ease-out both;
+  animation: fade-in 0.18s ease-out both;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 1.3s ease-in-out infinite;
+}
+
+/* Custom subtle scrollbars for scrollable modals/lists */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.3);
+  border-radius: 9999px;
 }

@@ -1,6 +1,8 @@
+import { DifficultyLevel } from '../types/game';
+
 /**
  * Dynamic Difficulty System for Speed n Tension
- * Continuously scales challenge time limits and speed factors as the player's score increases.
+ * Fixed 10-second countdown per challenge, with speed & points scaling by difficulty level.
  */
 
 export interface DifficultyInfo {
@@ -11,23 +13,66 @@ export interface DifficultyInfo {
   isHighTension: boolean;
 }
 
+export const DIFFICULTY_META: Record<
+  DifficultyLevel,
+  {
+    label: string;
+    speedFactor: number;
+    basePoints: number;
+    badgeBg: string;
+    badgeBorder: string;
+    badgeText: string;
+    activeBg: string;
+  }
+> = {
+  easy: {
+    label: 'Easy',
+    speedFactor: 0.9,
+    basePoints: 10,
+    badgeBg: 'bg-emerald-500/20',
+    badgeBorder: 'border-emerald-400/70',
+    badgeText: 'text-emerald-300',
+    activeBg: 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/35',
+  },
+  medium: {
+    label: 'Medium',
+    speedFactor: 1.05,
+    basePoints: 15,
+    badgeBg: 'bg-amber-500/20',
+    badgeBorder: 'border-amber-400/70',
+    badgeText: 'text-amber-300',
+    activeBg: 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/35',
+  },
+  hard: {
+    label: 'Hard',
+    speedFactor: 1.25,
+    basePoints: 20,
+    badgeBg: 'bg-rose-500/20',
+    badgeBorder: 'border-rose-400/70',
+    badgeText: 'text-rose-300',
+    activeBg: 'bg-rose-500 text-white shadow-lg shadow-rose-500/35',
+  },
+  extreme: {
+    label: 'Extreme',
+    speedFactor: 1.45,
+    basePoints: 25,
+    badgeBg: 'bg-purple-500/25',
+    badgeBorder: 'border-purple-400/70',
+    badgeText: 'text-purple-200',
+    activeBg: 'bg-purple-600 text-white shadow-lg shadow-purple-600/35',
+  },
+};
+
 /**
- * Calculates the dynamic speed multiplier based on current run score.
- * Smooth non-linear curve:
- * - Score 0: 1.00x
- * - Score 5: 1.16x
- * - Score 10: 1.36x
- * - Score 20: 1.80x
- * - Score 35: 2.25x
- * - Score 50+: capped gracefully at 2.85x to preserve human twitch limits.
+ * Calculates the dynamic speed multiplier based on challenges solved count (or score).
  */
-export function getSpeedMultiplier(score: number): number {
-  if (score <= 0) return 1.0;
-  
-  // Gentle power curve capped at 1.70x to ensure challenges remain comfortably solvable
-  const baseGrowth = Math.pow(score, 0.5) * 0.07;
-  const rawMultiplier = 1.0 + baseGrowth;
-  return Math.min(1.70, Math.round(rawMultiplier * 100) / 100);
+export function getSpeedMultiplier(progressCount: number, difficulty: DifficultyLevel = 'easy'): number {
+  const diffFactor = DIFFICULTY_META[difficulty]?.speedFactor ?? 1.0;
+  if (progressCount <= 0) return Math.round(diffFactor * 100) / 100;
+
+  const baseGrowth = Math.pow(progressCount, 0.5) * 0.06;
+  const rawMultiplier = diffFactor + baseGrowth;
+  return Math.min(1.9, Math.round(rawMultiplier * 100) / 100);
 }
 
 /**
@@ -44,57 +89,33 @@ export function getDynamicDuration(
 }
 
 /**
- * Returns user-facing difficulty tier information for the HUD and Game Over screen.
+ * Calculates arcade points awarded for solving a challenge quickly with streaks.
  */
-export function getDifficultyInfo(score: number): DifficultyInfo {
-  const multiplier = getSpeedMultiplier(score);
+export function calculateChallengePoints(
+  difficulty: DifficultyLevel,
+  combo: number,
+  reactionMs: number
+): number {
+  const base = DIFFICULTY_META[difficulty]?.basePoints ?? 10;
+  const speedBonus = Math.max(0, Math.round((Math.max(0, 4000 - reactionMs) / 4000) * 5));
+  const streakBonus = Math.min(20, Math.max(0, combo - 1) * 2);
+  return base + speedBonus + streakBonus;
+}
+
+/**
+ * Returns user-facing difficulty tier information.
+ */
+export function getDifficultyInfo(score: number, difficulty: DifficultyLevel = 'easy'): DifficultyInfo {
+  const solvedApprox = Math.floor(score / 15);
+  const multiplier = getSpeedMultiplier(solvedApprox, difficulty);
   const speedLabel = `${multiplier.toFixed(1)}x`;
-
-  if (score >= 35) {
-    return {
-      tierName: 'HYPER',
-      speedMultiplier: multiplier,
-      speedLabel,
-      badgeColor: 'text-purple-400 bg-purple-500/10 border-purple-500/30',
-      isHighTension: true,
-    };
-  }
-
-  if (score >= 20) {
-    return {
-      tierName: 'OVERDRIVE',
-      speedMultiplier: multiplier,
-      speedLabel,
-      badgeColor: 'text-rose-500 bg-rose-500/10 border-rose-500/30',
-      isHighTension: true,
-    };
-  }
-
-  if (score >= 10) {
-    return {
-      tierName: 'TURBO',
-      speedMultiplier: multiplier,
-      speedLabel,
-      badgeColor: 'text-amber-500 bg-amber-500/10 border-amber-500/30',
-      isHighTension: false,
-    };
-  }
-
-  if (score >= 5) {
-    return {
-      tierName: 'FAST',
-      speedMultiplier: multiplier,
-      speedLabel,
-      badgeColor: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/30',
-      isHighTension: false,
-    };
-  }
+  const meta = DIFFICULTY_META[difficulty];
 
   return {
-    tierName: 'NORMAL',
+    tierName: meta.label,
     speedMultiplier: multiplier,
     speedLabel,
-    badgeColor: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/30',
-    isHighTension: false,
+    badgeColor: `${meta.badgeText} ${meta.badgeBg} ${meta.badgeBorder}`,
+    isHighTension: difficulty === 'hard' || difficulty === 'extreme',
   };
 }

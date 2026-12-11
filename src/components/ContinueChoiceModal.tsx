@@ -1,5 +1,5 @@
 import React from 'react';
-import { PlayCircle, RotateCcw, Loader2, Flag } from 'lucide-react';
+import { Play, Loader2, RotateCcw, Home } from 'lucide-react';
 import { ColorMode } from '../types/game';
 
 interface ContinueChoiceModalProps {
@@ -15,156 +15,95 @@ interface ContinueChoiceModalProps {
   onUseLifeContinue: () => void;
   onTryAgain: () => void;
   onEndRun: () => void;
+  onGoHome: () => void;
 }
 
 /**
- * Cute expressive Heart Buddy mascot that reacts to remaining lives and ad loading state.
+ * Floating cluster of glowing glossy pink hearts sitting above the modal rim.
  */
-const CuteHeartMascot: React.FC<{ isLastLife: boolean; isLoading: boolean }> = ({
-  isLastLife,
-  isLoading,
-}) => (
+const FloatingHeartsCluster: React.FC<{ lives: number }> = ({ lives }) => (
   <svg
-    viewBox="0 0 96 88"
-    className="w-20 h-18 drop-shadow-sm select-none"
+    viewBox="0 0 180 76"
+    className="w-44 h-19 -mb-6 z-10 pointer-events-none select-none drop-shadow-[0_0_18px_rgba(255,30,122,0.65)]"
     aria-hidden="true"
   >
-    {/* Soft blush aura */}
-    <ellipse cx="48" cy="79" rx="24" ry="5" fill="rgba(244, 63, 94, 0.16)" />
+    <defs>
+      <linearGradient id="modalHeartMain" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#ff7ac3" />
+        <stop offset="48%" stopColor="#ff1e7a" />
+        <stop offset="100%" stopColor="#be0c5c" />
+      </linearGradient>
+      <linearGradient id="modalHeartSide" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#ff9bd2" />
+        <stop offset="55%" stopColor="#ff2e88" />
+        <stop offset="100%" stopColor="#c81063" />
+      </linearGradient>
+    </defs>
 
-    {/* Plump heart body */}
-    <path
-      d="M48 74 C48 74 14 53 14 30 C14 17.5 23.5 9 34.5 9 C41.2 9 45.8 12.6 48 16.8 C50.2 12.6 54.8 9 61.5 9 C72.5 9 82 17.5 82 30 C82 53 48 74 48 74 Z"
-      fill={isLastLife ? '#fb7185' : '#f43f5e'}
-      stroke={isLastLife ? '#e11d48' : '#be123c'}
-      strokeWidth="3"
-      strokeLinejoin="round"
-    />
+    {/* Burst rays & sparkles */}
+    <g stroke="#ff85c0" strokeWidth="2" strokeLinecap="round" opacity="0.85">
+      <line x1="89" y1="6" x2="89" y2="14" />
+      <line x1="65" y1="12" x2="70" y2="18" />
+      <line x1="113" y1="12" x2="108" y2="18" />
+      <line x1="40" y1="26" x2="46" y2="29" />
+      <line x1="140" y1="26" x2="134" y2="29" />
+    </g>
+    <circle cx="30" cy="40" r="2.2" fill="#fda4af" />
+    <circle cx="150" cy="38" r="2.5" fill="#ff7ac3" />
+    <circle cx="52" cy="18" r="1.8" fill="#fbcfe8" />
+    <circle cx="128" cy="16" r="1.8" fill="#fbcfe8" />
 
-    {/* Cute glossy top-left highlight */}
-    <ellipse
-      cx="27"
-      cy="24"
-      rx="6"
-      ry="3.6"
-      transform="rotate(-32 27 24)"
-      fill="rgba(255, 255, 255, 0.45)"
-    />
-    <circle cx="35" cy="18" r="2" fill="rgba(255, 255, 255, 0.45)" />
-
-    {/* Tiny cute bandage on last life */}
-    {isLastLife && (
-      <g transform="translate(55, 16) rotate(26)">
-        <rect
-          x="0"
-          y="0"
-          width="17"
-          height="7.5"
-          rx="3.75"
-          fill="#fef3c7"
-          stroke="#d97706"
-          strokeWidth="1.2"
-        />
-        <rect x="6" y="1" width="5" height="5.5" rx="1" fill="#fde68a" />
-      </g>
-    )}
-
-    {/* Rosy blush cheeks */}
-    <ellipse cx="30" cy="44" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.85" />
-    <ellipse cx="66" cy="44" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.85" />
-
-    {/* Kawaii Eyes */}
-    {isLoading ? (
-      <>
-        {/* Happy anticipating curved eyes */}
-        <path
-          d="M32 37 Q37 31 42 37"
-          fill="none"
-          stroke="#4c0519"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <path
-          d="M54 37 Q59 31 64 37"
-          fill="none"
-          stroke="#4c0519"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-      </>
-    ) : (
-      <>
-        <circle cx="37" cy="36" r="4.6" fill="#4c0519" />
-        <circle cx="59" cy="36" r="4.6" fill="#4c0519" />
-        {/* Big kawaii eye sparkles */}
-        <circle cx="35.3" cy="34.2" r="1.8" fill="#ffffff" />
-        <circle cx="57.3" cy="34.2" r="1.8" fill="#ffffff" />
-        <circle cx="38.5" cy="37.6" r="0.9" fill="#ffffff" />
-        <circle cx="60.5" cy="37.6" r="0.9" fill="#ffffff" />
-      </>
-    )}
-
-    {/* Cute mouth expression */}
-    {isLastLife && !isLoading ? (
+    {/* Left mini heart */}
+    <g transform="translate(36, 32) rotate(-14) scale(0.75)" opacity={lives >= 2 ? 1 : 0.45}>
       <path
-        d="M44 47 Q48 43.5 52 47"
-        fill="none"
-        stroke="#4c0519"
-        strokeWidth="2.6"
-        strokeLinecap="round"
+        d="M22 36 C22 36 4 25 4 13.5 C4 7.2 9 3 15 3 C18.5 3 20.8 5 22 7.3 C23.2 5 25.5 3 29 3 C35 3 40 7.2 40 13.5 C40 25 22 36 22 36 Z"
+        fill="url(#modalHeartSide)"
+        stroke="#ff9bd2"
+        strokeWidth="1.5"
       />
-    ) : (
+      <ellipse cx="13" cy="11" rx="3.4" ry="1.8" transform="rotate(-30 13 11)" fill="rgba(255,255,255,0.55)" />
+    </g>
+
+    {/* Right mini heart */}
+    <g transform="translate(112, 28) rotate(16) scale(0.75)" opacity={lives >= 3 ? 1 : 0.45}>
       <path
-        d="M43 44 Q48 49.5 53 44"
-        fill="none"
-        stroke="#4c0519"
-        strokeWidth="2.6"
-        strokeLinecap="round"
+        d="M22 36 C22 36 4 25 4 13.5 C4 7.2 9 3 15 3 C18.5 3 20.8 5 22 7.3 C23.2 5 25.5 3 29 3 C35 3 40 7.2 40 13.5 C40 25 22 36 22 36 Z"
+        fill="url(#modalHeartSide)"
+        stroke="#ff9bd2"
+        strokeWidth="1.5"
       />
-    )}
+      <ellipse cx="13" cy="11" rx="3.4" ry="1.8" transform="rotate(-30 13 11)" fill="rgba(255,255,255,0.55)" />
+    </g>
+
+    {/* Center hero heart */}
+    <g transform="translate(65, 19) scale(1.12)">
+      <path
+        d="M22 36 C22 36 4 25 4 13.5 C4 7.2 9 3 15 3 C18.5 3 20.8 5 22 7.3 C23.2 5 25.5 3 29 3 C35 3 40 7.2 40 13.5 C40 25 22 36 22 36 Z"
+        fill="url(#modalHeartMain)"
+        stroke="#ffb6dc"
+        strokeWidth="1.6"
+      />
+      <ellipse cx="13" cy="11" rx="3.6" ry="2" transform="rotate(-30 13 11)" fill="rgba(255,255,255,0.62)" />
+    </g>
   </svg>
 );
 
-/**
- * Plump cute individual heart indicator with glossy dot for the 3-life row.
- */
-const PlumpHeartIcon: React.FC<{
-  alive: boolean;
-  isAtRisk: boolean;
-  isLight: boolean;
-  sizeClass?: string;
-}> = ({ alive, isAtRisk, isLight, sizeClass = 'w-7 h-7' }) => (
-  <svg
-    viewBox="0 0 32 30"
-    className={`${sizeClass} shrink-0 transition-transform duration-150 ${
-      isAtRisk ? 'scale-110' : ''
-    }`}
-    aria-hidden="true"
-  >
+const GlossyPinkHeartIcon: React.FC = () => (
+  <svg viewBox="0 0 32 30" className="w-8 h-8 drop-shadow-[0_2px_10px_rgba(255,30,122,0.75)]" aria-hidden="true">
+    <defs>
+      <linearGradient id="useLifeHeart" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#ff7ac3" />
+        <stop offset="55%" stopColor="#ff1e7a" />
+        <stop offset="100%" stopColor="#d90f68" />
+      </linearGradient>
+    </defs>
     <path
-      d="M16 26.5 C16 26.5 3.5 18.5 3.5 10.2 C3.5 5.6 7 2.5 11.2 2.5 C13.7 2.5 15.2 3.9 16 5.4 C16.8 3.9 18.3 2.5 20.8 2.5 C25 2.5 28.5 5.6 28.5 10.2 C28.5 18.5 16 26.5 16 26.5 Z"
-      fill={alive ? '#f43f5e' : 'none'}
-      stroke={
-        alive
-          ? '#be123c'
-          : isLight
-          ? '#cbd5e1'
-          : '#475569'
-      }
-      strokeWidth={alive ? '2' : '2'}
-      strokeDasharray={alive ? undefined : '3 2.5'}
-      strokeLinejoin="round"
+      d="M16 26.8 C16 26.8 3.2 18.6 3.2 10.2 C3.2 5.4 7 2.2 11.4 2.2 C13.9 2.2 15.3 3.7 16 5.2 C16.7 3.7 18.1 2.2 20.6 2.2 C25 2.2 28.8 5.4 28.8 10.2 C28.8 18.6 16 26.8 16 26.8 Z"
+      fill="url(#useLifeHeart)"
+      stroke="#ff9fd2"
+      strokeWidth="1.2"
     />
-    {alive && (
-      <ellipse
-        cx="9.5"
-        cy="8.5"
-        rx="2.3"
-        ry="1.3"
-        transform="rotate(-30 9.5 8.5)"
-        fill="rgba(255,255,255,0.55)"
-      />
-    )}
+    <ellipse cx="9.6" cy="8.4" rx="2.5" ry="1.3" transform="rotate(-30 9.6 8.4)" fill="rgba(255,255,255,0.58)" />
   </svg>
 );
 
@@ -181,6 +120,7 @@ export const ContinueChoiceModal: React.FC<ContinueChoiceModalProps> = ({
   onUseLifeContinue,
   onTryAgain,
   onEndRun,
+  onGoHome,
 }) => {
   if (!isOpen) return null;
 
@@ -190,183 +130,209 @@ export const ContinueChoiceModal: React.FC<ContinueChoiceModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-950/75 animate-fade-in"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center p-5 bg-[#060314]/82 backdrop-blur-sm animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="continue-choice-title"
     >
-      <div
-        className={`w-full max-w-sm rounded-[2rem] p-6 border-2 shadow-2xl flex flex-col gap-5 ${
-          isLight
-            ? 'bg-white border-rose-100 text-slate-900 shadow-rose-950/15'
-            : 'bg-slate-900 border-slate-800 text-white shadow-black/60'
-        }`}
-      >
-        {/* Cute Mascot + Friendly Header */}
-        <div className="text-center flex flex-col items-center gap-2">
-          <CuteHeartMascot isLastLife={!hasSpareLife} isLoading={isAdLoading} />
+      <div className="w-full max-w-sm flex flex-col items-center">
+        {/* Floating Hearts perched on top edge of modal */}
+        <FloatingHeartsCluster lives={lives} />
 
-          <h3
-            id="continue-choice-title"
-            className="text-2xl font-black font-display tracking-tight text-balance leading-tight"
-          >
-            {hasSpareLife ? 'Keep Your Hearts Safe?' : 'Save Your Last Heart?'}
-          </h3>
-          <p
-            className={`text-sm font-semibold ${
-              isLight ? 'text-rose-600' : 'text-rose-400'
-            }`}
-          >
-            {reason || 'Oops! Quick slip'}
-          </p>
-        </div>
-
-        {/* Clean Unboxed 3-Heart Row & Score Metadata */}
+        {/* Glowing Pink-Rimmed Modal Frame */}
         <div
-          className={`flex flex-col items-center gap-2 py-3 border-y ${
-            isLight ? 'border-rose-100/90' : 'border-slate-800'
+          className={`w-full rounded-[1.85rem] px-5 pt-8 pb-5 flex flex-col gap-4 ${
+            isLight
+              ? 'bg-white border-2 border-pink-300 text-slate-900 shadow-2xl shadow-pink-500/20'
+              : 'neon-modal-frame text-white'
           }`}
         >
-          <div
-            className="flex items-center gap-2.5"
-            aria-label={`${lives} of ${maxLives} lives remaining`}
-          >
-            {Array.from({ length: maxLives }).map((_, idx) => {
-              const isAlive = idx < lives;
-              const isAtRisk = idx === lives - 1;
-              return (
-                <PlumpHeartIcon
-                  key={idx}
-                  alive={isAlive}
-                  isAtRisk={isAtRisk}
-                  isLight={isLight}
-                />
-              );
-            })}
+          {/* Header & Copy */}
+          <div className="text-center flex flex-col items-center gap-1.5">
+            <h3
+              id="continue-choice-title"
+              className="text-2xl font-black font-display tracking-tight leading-tight text-balance"
+            >
+              {hasSpareLife ? 'Keep Your Lives Safe!' : 'Save Your Last Life!'}
+            </h3>
+
+            <p
+              className={`text-sm font-medium leading-snug max-w-[270px] ${
+                isLight ? 'text-slate-600' : 'text-violet-100/85'
+              }`}
+            >
+              {hasSpareLife
+                ? `Watch an ad to continue with all ${lives} lives or use 1 life.`
+                : 'Watch an ad to protect your last life and continue your run.'}
+            </p>
+
+            {/* Compact Mistake Context + Current Score */}
+            <div
+              className={`mt-0.5 text-xs font-semibold flex items-center gap-2 ${
+                isLight ? 'text-pink-600' : 'text-pink-300/90'
+              }`}
+            >
+              <span>{reason || 'Quick slip!'}</span>
+              <span aria-hidden="true" className="opacity-50">·</span>
+              <span className="font-mono-numbers">Score {score.toLocaleString()}</span>
+            </div>
           </div>
-          <div
-            className={`flex items-center gap-2 text-xs font-semibold tabular-nums font-mono-numbers ${
-              isLight ? 'text-slate-500' : 'text-slate-400'
-            }`}
-          >
-            <span>
-              {lives} of {maxLives} {lives === 1 ? 'life' : 'lives'} intact
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>Score {score}</span>
-          </div>
-        </div>
 
-        {/* Inline Ad Notice (if ad was unavailable or dismissed early) */}
-        {adError && (
-          <p
-            role="alert"
-            className={`text-xs font-semibold text-center leading-relaxed px-2 ${
-              isLight ? 'text-amber-700' : 'text-amber-300'
-            }`}
-          >
-            {adError}
-          </p>
-        )}
+          {/* Inline Ad Notice */}
+          {adError && (
+            <p
+              role="alert"
+              className={`text-xs font-semibold text-center leading-relaxed px-3 py-2 rounded-xl border ${
+                isLight
+                  ? 'bg-amber-50 border-amber-200 text-amber-700'
+                  : 'bg-amber-500/10 border-amber-400/30 text-amber-200'
+              }`}
+            >
+              {adError}
+            </p>
+          )}
 
-        {/* Cute Tactile Toy-Style Action Buttons */}
-        <div className="flex flex-col gap-3">
-          {/* Primary Optional Rewarded Ad Button — always available across all 3 lives */}
-          <button
-            type="button"
-            disabled={isAdLoading}
-            onClick={onWatchAdProtectLife}
-            className="w-full min-h-14 py-3 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-b-4 border-emerald-700 active:border-b-0 active:translate-y-1 disabled:opacity-60 text-white shadow-md shadow-emerald-600/20 transition-all flex flex-col items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
-          >
-            <span className="flex items-center gap-2 font-black font-display text-base tracking-wide whitespace-nowrap">
-              {isAdLoading ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin shrink-0" />
-                  <span>Opening Ad...</span>
-                </>
-              ) : (
-                <>
-                  <PlayCircle className="w-5 h-5 shrink-0" />
-                  <span>
-                    {lives === maxLives
-                      ? `Watch Ad · Keep All ${lives} Lives`
-                      : hasSpareLife
-                      ? `Watch Ad · Keep ${lives} Lives`
-                      : 'Watch Ad · Save Last Life'}
-                  </span>
-                </>
-              )}
-            </span>
-            <span className="text-[11px] font-semibold text-emerald-50/95 mt-0.5 whitespace-nowrap">
-              Optional · Continue without losing a heart
-            </span>
-          </button>
-
-          {/* Secondary Non-Ad Button: Spend 1 Heart OR End Run */}
-          {hasSpareLife ? (
+          {/* Side-by-Side Gradient Choice Cards */}
+          <div className="grid grid-cols-2 gap-3 mt-1">
+            {/* Left Card: Optional Rewarded Ad — ALWAYS available across all 3 lives */}
             <button
               type="button"
               disabled={isAdLoading}
-              onClick={onUseLifeContinue}
-              className={`w-full min-h-13 py-3 px-5 rounded-2xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${
-                isLight
-                  ? 'bg-rose-50 hover:bg-rose-100/80 border-rose-200 border-b-rose-300 text-rose-700'
-                  : 'bg-slate-800/90 hover:bg-slate-800 border-slate-700 border-b-slate-950 text-rose-300'
-              }`}
+              onClick={onWatchAdProtectLife}
+              className="min-h-[126px] rounded-2xl p-3.5 bg-gradient-to-b from-[#ff2d8b] via-[#e81674] to-[#bf0e63] border border-pink-300/75 shadow-[0_0_24px_rgba(255,30,122,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-110 active:scale-[0.97] disabled:opacity-60 transition-all flex flex-col items-center justify-center gap-1.5 text-white cursor-pointer"
             >
-              <PlumpHeartIcon alive={true} isAtRisk={false} isLight={isLight} sizeClass="w-5 h-5" />
-              <span className="whitespace-nowrap">
-                Use 1 Life &amp; Continue ({remainingAfterUse} left)
+              <div className="h-8 flex items-center justify-center">
+                {isAdLoading ? (
+                  <Loader2 className="w-7 h-7 animate-spin text-white" />
+                ) : (
+                  <Play className="w-7 h-7 fill-white text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.25)]" />
+                )}
+              </div>
+              <span className="text-base font-black font-display tracking-tight leading-none">
+                {isAdLoading ? 'Loading...' : 'Watch Ad'}
+              </span>
+              <span className="text-sm font-black font-display text-[#5eff8c] drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)] leading-none mt-0.5">
+                {lives === maxLives
+                  ? `+${lives} Lives`
+                  : hasSpareLife
+                  ? `Keep ${lives} Lives`
+                  : '+1 Life'}
               </span>
             </button>
-          ) : (
-            <button
-              type="button"
-              disabled={isAdLoading}
-              onClick={onEndRun}
-              className={`w-full min-h-13 py-3 px-5 rounded-2xl border-2 border-b-4 active:border-b-2 active:translate-y-0.5 font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${
-                isLight
-                  ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 border-b-slate-300 text-slate-800'
-                  : 'bg-slate-800/90 hover:bg-slate-800 border-slate-700 border-b-slate-950 text-white'
+
+            {/* Right Card: Use 1 Life (when spare lives remain) OR Try Again (on last life) */}
+            {hasSpareLife ? (
+              <button
+                type="button"
+                disabled={isAdLoading}
+                onClick={onUseLifeContinue}
+                className={`min-h-[126px] rounded-2xl p-3.5 border active:scale-[0.97] disabled:opacity-50 transition-all flex flex-col items-center justify-center gap-1.5 cursor-pointer ${
+                  isLight
+                    ? 'bg-gradient-to-b from-violet-100 to-indigo-100 border-violet-300 text-indigo-950 hover:from-violet-200 hover:to-indigo-200'
+                    : 'bg-gradient-to-b from-[#4f2aad] via-[#3a1f87] to-[#291566] border-violet-300/45 shadow-[0_6px_18px_rgba(15,10,45,0.55),inset_0_1px_0_rgba(255,255,255,0.2)] text-white hover:brightness-110'
+                }`}
+              >
+                <div className="h-8 flex items-center justify-center">
+                  <GlossyPinkHeartIcon />
+                </div>
+                <span className="text-base font-black font-display tracking-tight leading-none">
+                  Use 1 Life
+                </span>
+                <span
+                  className={`text-xs font-bold leading-none mt-0.5 ${
+                    isLight ? 'text-indigo-700' : 'text-violet-200/90'
+                  }`}
+                >
+                  {remainingAfterUse} {remainingAfterUse === 1 ? 'Life' : 'Lives'} Left
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={isAdLoading}
+                onClick={onTryAgain}
+                className={`min-h-[126px] rounded-2xl p-3.5 border active:scale-[0.97] disabled:opacity-50 transition-all flex flex-col items-center justify-center gap-1.5 cursor-pointer ${
+                  isLight
+                    ? 'bg-gradient-to-b from-violet-100 to-indigo-100 border-violet-300 text-indigo-950 hover:from-violet-200 hover:to-indigo-200'
+                    : 'bg-gradient-to-b from-[#4f2aad] via-[#3a1f87] to-[#291566] border-violet-300/45 shadow-[0_6px_18px_rgba(15,10,45,0.55),inset_0_1px_0_rgba(255,255,255,0.2)] text-white hover:brightness-110'
+                }`}
+              >
+                <div className="h-8 flex items-center justify-center">
+                  <RotateCcw className="w-7 h-7 text-pink-300" />
+                </div>
+                <span className="text-base font-black font-display tracking-tight leading-none">
+                  Try Again
+                </span>
+                <span
+                  className={`text-xs font-bold leading-none mt-0.5 ${
+                    isLight ? 'text-indigo-700' : 'text-violet-200/90'
+                  }`}
+                >
+                  Fresh 3 Lives
+                </span>
+              </button>
+            )}
+          </div>
+
+          {/* OR Divider */}
+          <div className="flex items-center gap-3 my-0.5">
+            <div className={`flex-1 h-px ${isLight ? 'bg-slate-200' : 'bg-violet-400/25'}`} />
+            <span
+              className={`text-xs font-black font-display tracking-widest uppercase ${
+                isLight ? 'text-slate-400' : 'text-violet-200/75'
               }`}
             >
-              <Flag className="w-4 h-4 text-rose-500 shrink-0" />
-              <span className="whitespace-nowrap">End Run &amp; View Score</span>
-            </button>
-          )}
-        </div>
+              OR
+            </span>
+            <div className={`flex-1 h-px ${isLight ? 'bg-slate-200' : 'bg-violet-400/25'}`} />
+          </div>
 
-        {/* Quiet Bottom Actions */}
-        <div
-          className={`flex items-center justify-center gap-6 text-xs font-bold ${
-            isLight ? 'text-slate-500' : 'text-slate-400'
-          }`}
-        >
+          {/* Bottom Cancel Button (ends run cleanly to summary screen) */}
           <button
             type="button"
             disabled={isAdLoading}
-            onClick={onTryAgain}
-            className={`min-h-10 px-2 inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap ${
-              isLight ? 'hover:text-slate-900' : 'hover:text-white'
+            onClick={onEndRun}
+            className={`w-full h-12 rounded-2xl border font-bold font-display text-base tracking-wide transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer ${
+              isLight
+                ? 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-800'
+                : 'bg-[#1a1345]/90 hover:bg-[#231a59] border-violet-400/35 text-white'
             }`}
           >
-            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-            <span>Try Again</span>
+            Cancel
           </button>
 
-          {hasSpareLife && (
+          {/* Direct Home & Restart quick row */}
+          <div className="flex items-center justify-center gap-5 pt-0.5">
             <button
               type="button"
               disabled={isAdLoading}
-              onClick={onEndRun}
-              className={`min-h-10 px-2 inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap ${
-                isLight ? 'hover:text-rose-600' : 'hover:text-rose-400'
+              onClick={onGoHome}
+              className={`text-xs font-bold inline-flex items-center justify-center gap-1.5 py-1.5 px-2 transition-colors cursor-pointer disabled:opacity-50 ${
+                isLight
+                  ? 'text-slate-600 hover:text-slate-900'
+                  : 'text-violet-200/85 hover:text-white'
               }`}
             >
-              <Flag className="w-3.5 h-3.5 shrink-0" />
-              <span>End Run</span>
+              <Home className="w-3.5 h-3.5 text-pink-400" />
+              <span>Back to Home</span>
             </button>
-          )}
+
+            {hasSpareLife && (
+              <button
+                type="button"
+                disabled={isAdLoading}
+                onClick={onTryAgain}
+                className={`text-xs font-semibold inline-flex items-center justify-center gap-1.5 py-1.5 px-2 transition-colors cursor-pointer disabled:opacity-50 ${
+                  isLight
+                    ? 'text-slate-500 hover:text-slate-800'
+                    : 'text-violet-300/75 hover:text-white'
+                }`}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Restart Run</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
