@@ -1,4 +1,10 @@
-import { ChallengeModeId, DifficultyLevel, GameSettings, UserStats } from '../types/game';
+import {
+  ChallengeModeId,
+  DifficultyLevel,
+  GameSettings,
+  LeaderboardEntry,
+  UserStats,
+} from '../types/game';
 
 const STATS_KEY = 'one_life_user_stats_v1';
 const SETTINGS_KEY = 'one_life_settings_v2';
@@ -111,6 +117,8 @@ export const DEFAULT_STATS: UserStats = {
   dailyStreak: 0,
   unlockedAchievements: [],
   challengesCompleted: {},
+  playerName: 'Player',
+  leaderboard: [],
 };
 
 export const DEFAULT_SETTINGS: GameSettings = {
@@ -142,10 +150,26 @@ export function loadUserStats(): UserStats {
       challengesCompleted: {
         ...(parsed.challengesCompleted || {}),
       },
+      playerName:
+        typeof parsed.playerName === 'string' && parsed.playerName.trim().length > 0
+          ? parsed.playerName.trim().slice(0, 18)
+          : DEFAULT_STATS.playerName,
+      leaderboard: Array.isArray(parsed.leaderboard) ? parsed.leaderboard : [],
     };
   } catch {
     return { ...DEFAULT_STATS };
   }
+}
+
+export function savePlayerName(name: string): UserStats {
+  const current = loadUserStats();
+  const clean = name.trim().slice(0, 18) || 'Player';
+  const updated: UserStats = {
+    ...current,
+    playerName: clean,
+  };
+  saveUserStats(updated);
+  return updated;
 }
 
 export function saveUserStats(stats: UserStats): void {
@@ -164,6 +188,7 @@ export interface RunSummaryInput {
   runMistakeCount: number;
   runTotalReactionMs: number;
   modeId: ChallengeModeId;
+  difficulty?: DifficultyLevel;
   completedDaily?: boolean;
 }
 
@@ -184,6 +209,7 @@ export function updateStatsAfterRun(
     runMistakeCount,
     runTotalReactionMs,
     modeId,
+    difficulty = 'easy',
     completedDaily,
   } = input;
 
@@ -214,6 +240,37 @@ export function updateStatsAfterRun(
     coinsEarned += 75;
   }
 
+  // Record personal local leaderboard entry for any run with points
+  const nextLeaderboard: LeaderboardEntry[] = [...current.leaderboard];
+  if (finalScore > 0) {
+    const attempts = runCorrectCount + runMistakeCount;
+    const accuracyPct = attempts > 0 ? Math.round((runCorrectCount / attempts) * 100) : 0;
+    const avgTimeSec =
+      runCorrectCount > 0 ? (runTotalReactionMs / runCorrectCount / 1000).toFixed(2) : '0.00';
+
+    nextLeaderboard.push({
+      id: `run_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      playerName: current.playerName || 'Player',
+      score: finalScore,
+      modeId,
+      difficulty,
+      maxCombo: maxRunCombo,
+      accuracyPct,
+      avgTimeSec,
+      dateKey: today,
+      createdAt: Date.now(),
+    });
+  }
+
+  nextLeaderboard.sort(
+    (a, b) =>
+      b.score - a.score ||
+      b.accuracyPct - a.accuracyPct ||
+      b.maxCombo - a.maxCombo ||
+      b.createdAt - a.createdAt
+  );
+  const trimmedLeaderboard = nextLeaderboard.slice(0, 30);
+
   const provisionalStats: UserStats = {
     bestScore: newBest,
     gamesPlayed: current.gamesPlayed + 1,
@@ -228,6 +285,8 @@ export function updateStatsAfterRun(
     dailyStreak: nextDailyStreak,
     unlockedAchievements: [...current.unlockedAchievements],
     challengesCompleted: mergedChallenges,
+    playerName: current.playerName || 'Player',
+    leaderboard: trimmedLeaderboard,
   };
 
   // Evaluate achievements

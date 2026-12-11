@@ -22,9 +22,15 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.ads.rewarded.RewardItem;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.google.android.gms.games.GamesSignInClient;
+import com.google.android.gms.games.PlayGames;
+import com.google.android.gms.games.PlayGamesSdk;
 
 public class MainActivity extends BridgeActivity {
     private static final String TAG = "SpeedNTensionAds";
+    private static final String PGS_TAG = "SpeedNTensionPGS";
+    private static final int RC_LEADERBOARD_UI = 9004;
+    private static final int RC_ACHIEVEMENT_UI = 9005;
 
     // Live production AdMob unit IDs
     private static final String LIVE_AD_UNIT_ID = "ca-app-pub-5776267944392683/8620193138";
@@ -53,6 +59,8 @@ public class MainActivity extends BridgeActivity {
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private boolean mInterfaceAttached = false;
+    private boolean mPlayGamesInitialized = false;
+    private boolean mPlayGamesSignedIn = false;
     private long mLastAdDismissedAtMs = 0L;
     private static final long AD_COOLDOWN_MS = 2000L;
 
@@ -80,6 +88,9 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception e) {
             Log.e(TAG, "Error initializing MobileAds", e);
         }
+
+        // Initialize Google Play Games Services v2 when real project ID is configured in games-ids.xml
+        initPlayGamesServices();
     }
 
     @Override
@@ -586,5 +597,237 @@ public class MainActivity extends BridgeActivity {
                 "window.dispatchEvent(new CustomEvent('rewardedAdFailed', { detail: { reason: 'unavailable' } }));";
             bridge.getWebView().evaluateJavascript(js, null);
         }
+    }
+
+    // =========================================================================
+    // Google Play Games Services v2 (Free Global Leaderboards & Achievements)
+    // =========================================================================
+
+    private boolean isPlayGamesConfigured() {
+        try {
+            String projectId = getString(R.string.game_services_project_id).trim();
+            return !projectId.isEmpty() && !"000000000000".equals(projectId) && projectId.matches("\\d+");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean isValidPlayGamesId(String id) {
+        return id != null && !id.trim().isEmpty() && !id.startsWith("REPLACE_WITH_");
+    }
+
+    private void initPlayGamesServices() {
+        if (!isPlayGamesConfigured()) {
+            Log.d(PGS_TAG, "Play Games Services skipped: set game_services_project_id in res/values/games-ids.xml");
+            return;
+        }
+        try {
+            PlayGamesSdk.initialize(this);
+            mPlayGamesInitialized = true;
+            GamesSignInClient signInClient = PlayGames.getGamesSignInClient(this);
+            signInClient.isAuthenticated().addOnCompleteListener(task -> {
+                mPlayGamesSignedIn = task.isSuccessful()
+                    && task.getResult() != null
+                    && task.getResult().isAuthenticated();
+                Log.d(PGS_TAG, "Play Games silent auth status: " + mPlayGamesSignedIn);
+            });
+        } catch (Exception e) {
+            Log.e(PGS_TAG, "Error initializing Play Games Services", e);
+        }
+    }
+
+    private String resolveLeaderboardId(String boardType) {
+        try {
+            if ("daily".equals(boardType)) {
+                String dailyId = getString(R.string.leaderboard_daily_challenge).trim();
+                if (isValidPlayGamesId(dailyId)) {
+                    return dailyId;
+                }
+            }
+            String highId = getString(R.string.leaderboard_high_scores).trim();
+            return isValidPlayGamesId(highId) ? highId : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private String resolveAchievementId(String achievementKey) {
+        if (achievementKey == null) return null;
+        try {
+            int resId = 0;
+            switch (achievementKey) {
+                case "clear_10":
+                    resId = R.string.achievement_clear_10;
+                    break;
+                case "clear_25":
+                    resId = R.string.achievement_clear_25;
+                    break;
+                case "clear_50":
+                    resId = R.string.achievement_clear_50;
+                    break;
+                case "clear_100":
+                    resId = R.string.achievement_clear_100;
+                    break;
+                case "streak_10":
+                    resId = R.string.achievement_streak_10;
+                    break;
+                case "streak_25":
+                    resId = R.string.achievement_streak_25;
+                    break;
+                case "runs_10":
+                    resId = R.string.achievement_runs_10;
+                    break;
+                case "daily_1":
+                    resId = R.string.achievement_daily_1;
+                    break;
+                default:
+                    return null;
+            }
+            String id = getString(resId).trim();
+            return isValidPlayGamesId(id) ? id : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void ensurePlayGamesSignedIn(Runnable onSignedIn) {
+        if (!mPlayGamesInitialized) {
+            initPlayGamesServices();
+        }
+        if (!mPlayGamesInitialized) {
+            return;
+        }
+        GamesSignInClient signInClient = PlayGames.getGamesSignInClient(this);
+        signInClient.isAuthenticated().addOnCompleteListener(authTask -> {
+            boolean authenticated = authTask.isSuccessful()
+                && authTask.getResult() != null
+                && authTask.getResult().isAuthenticated();
+            if (authenticated) {
+                mPlayGamesSignedIn = true;
+                onSignedIn.run();
+            } else {
+                signInClient.signIn().addOnCompleteListener(signInTask -> {
+                    boolean signedIn = signInTask.isSuccessful()
+                        && signInTask.getResult() != null
+                        && signInTask.getResult().isAuthenticated();
+                    mPlayGamesSignedIn = signedIn;
+                    if (signedIn) {
+                        onSignedIn.run();
+                    } else {
+                        Log.w(PGS_TAG, "Play Games sign-in declined or unavailable");
+                    }
+                });
+            }
+        });
+    }
+
+    @JavascriptInterface
+    public boolean isPlayGamesAvailable() {
+        return isPlayGamesConfigured();
+    }
+
+    @JavascriptInterface
+    public void signInPlayGames() {
+        runOnUiThread(() -> {
+            if (!isPlayGamesConfigured()) return;
+            ensurePlayGamesSignedIn(() -> Log.d(PGS_TAG, "Play Games signed in"));
+        });
+    }
+
+    @JavascriptInterface
+    public void submitLeaderboardScore(final String boardType, final long score) {
+        if (score <= 0) return;
+        runOnUiThread(() -> {
+            if (!isPlayGamesConfigured()) return;
+            final String leaderboardId = resolveLeaderboardId(boardType);
+            if (!isValidPlayGamesId(leaderboardId)) return;
+
+            if (mPlayGamesSignedIn) {
+                try {
+                    PlayGames.getLeaderboardsClient(MainActivity.this).submitScore(leaderboardId, score);
+                    Log.d(PGS_TAG, "Submitted score " + score + " to " + boardType);
+                } catch (Exception e) {
+                    Log.e(PGS_TAG, "Failed to submit leaderboard score", e);
+                }
+            } else {
+                // Silent check before submitting so we never interrupt gameplay with a login popup
+                PlayGames.getGamesSignInClient(MainActivity.this).isAuthenticated().addOnCompleteListener(task -> {
+                    boolean auth = task.isSuccessful()
+                        && task.getResult() != null
+                        && task.getResult().isAuthenticated();
+                    mPlayGamesSignedIn = auth;
+                    if (auth) {
+                        try {
+                            PlayGames.getLeaderboardsClient(MainActivity.this).submitScore(leaderboardId, score);
+                            Log.d(PGS_TAG, "Submitted score " + score + " to " + boardType);
+                        } catch (Exception e) {
+                            Log.e(PGS_TAG, "Failed to submit leaderboard score", e);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    @JavascriptInterface
+    public void showLeaderboard(final String boardType) {
+        runOnUiThread(() -> {
+            if (!isPlayGamesConfigured()) {
+                Log.w(PGS_TAG, "Cannot open leaderboard: games-ids.xml not configured yet");
+                return;
+            }
+            ensurePlayGamesSignedIn(() -> {
+                try {
+                    final String leaderboardId = resolveLeaderboardId(boardType);
+                    if (isValidPlayGamesId(leaderboardId)) {
+                        PlayGames.getLeaderboardsClient(MainActivity.this)
+                            .getLeaderboardIntent(leaderboardId)
+                            .addOnSuccessListener(intent -> startActivityForResult(intent, RC_LEADERBOARD_UI))
+                            .addOnFailureListener(e -> Log.e(PGS_TAG, "Error getting leaderboard intent", e));
+                    } else {
+                        PlayGames.getLeaderboardsClient(MainActivity.this)
+                            .getAllLeaderboardsIntent()
+                            .addOnSuccessListener(intent -> startActivityForResult(intent, RC_LEADERBOARD_UI))
+                            .addOnFailureListener(e -> Log.e(PGS_TAG, "Error getting all leaderboards intent", e));
+                    }
+                } catch (Exception e) {
+                    Log.e(PGS_TAG, "Exception opening Play Games leaderboard", e);
+                }
+            });
+        });
+    }
+
+    @JavascriptInterface
+    public void unlockPlayGamesAchievement(final String achievementKey) {
+        runOnUiThread(() -> {
+            if (!isPlayGamesConfigured()) return;
+            final String achievementId = resolveAchievementId(achievementKey);
+            if (!isValidPlayGamesId(achievementId)) return;
+
+            if (mPlayGamesSignedIn) {
+                try {
+                    PlayGames.getAchievementsClient(MainActivity.this).unlock(achievementId);
+                } catch (Exception e) {
+                    Log.e(PGS_TAG, "Failed to unlock achievement", e);
+                }
+            }
+        });
+    }
+
+    @JavascriptInterface
+    public void showPlayGamesAchievements() {
+        runOnUiThread(() -> {
+            if (!isPlayGamesConfigured()) return;
+            ensurePlayGamesSignedIn(() -> {
+                try {
+                    PlayGames.getAchievementsClient(MainActivity.this)
+                        .getAchievementsIntent()
+                        .addOnSuccessListener(intent -> startActivityForResult(intent, RC_ACHIEVEMENT_UI))
+                        .addOnFailureListener(e -> Log.e(PGS_TAG, "Error getting achievements intent", e));
+                } catch (Exception e) {
+                    Log.e(PGS_TAG, "Exception opening Play Games achievements", e);
+                }
+            });
+        });
     }
 }

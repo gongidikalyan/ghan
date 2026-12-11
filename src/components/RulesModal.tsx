@@ -188,9 +188,9 @@ export const RulesModal: React.FC<RulesModalProps> = ({ colorMode, isOpen, onClo
                 }`}
               >
                 <strong className={isLight ? 'text-amber-950 font-bold' : 'text-white font-bold'}>
-                  SPEED &amp; STREAK BONUS:
+                  SCORING &amp; STREAKS:
                 </strong>{' '}
-                Faster taps and unbroken streaks award bigger arcade points, coins, and unlockable achievements!
+                Every cleared challenge adds +1 to your score. Keep unbroken streaks going to earn bonus coins and unlock achievements!
               </p>
             </div>
           </div>

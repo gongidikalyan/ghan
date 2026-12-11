@@ -1655,7 +1655,61 @@ class MechanicsDeckManager {
 export const mechanicsDeckManager = new MechanicsDeckManager();
 
 /**
- * Generates the next challenge drawn from the 211-card shuffled deck or filtered by selected mode.
+ * Deterministic date-seeded PRNG (FNV-1a hash + Mulberry32) so every player gets the
+ * exact same 10-challenge Daily Blitz lineup on a given calendar day, refreshing daily.
+ */
+function hashDateKey(dateKey: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < dateKey.length; i++) {
+    h ^= dateKey.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function createSeededRandom(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function getLocalDateKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getDailyMechanicLineup(dateKey: string = getLocalDateKey()): MechanicDefinition[] {
+  const rand = createSeededRandom(hashDateKey(`speedntension-daily-${dateKey}`));
+  const pool = [...MECHANICS_CATALOG];
+  // Seeded Fisher-Yates shuffle
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  // Pick 10 varied mechanics with no back-to-back identical engine type
+  const lineup: MechanicDefinition[] = [];
+  for (const mech of pool) {
+    if (lineup.length >= 10) break;
+    const prev = lineup[lineup.length - 1];
+    if (!prev || prev.type !== mech.type) {
+      lineup.push(mech);
+    }
+  }
+  return lineup;
+}
+
+/**
+ * Generates the next challenge drawn from the 211-card shuffled deck, a date-seeded daily lineup,
+ * or filtered by selected mode.
  */
 export function generateNextChallenge(
   score: number,
@@ -1663,6 +1717,17 @@ export function generateNextChallenge(
   modeId: ChallengeModeId = 'all',
   isFirstInRun: boolean = false
 ): Challenge {
+  // Date-seeded Daily 10-Round Blitz: everyone gets the exact same 10 challenges each day
+  if (modeId === 'daily') {
+    const lineup = getDailyMechanicLineup();
+    const mechanic = lineup[Math.max(0, score) % lineup.length] || MECHANICS_CATALOG[0];
+    const challenge = mechanic.generator(score);
+    challenge.mechanicIndex = mechanic.index;
+    challenge.mechanicName = mechanic.name;
+    challenge.mechanicIcon = mechanic.icon;
+    return challenge;
+  }
+
   // Always open Tap the Target with the iconic glowing green circle reflex challenge
   if (modeId === 'tap_target' && isFirstInRun) {
     return generateGreenCircle(score);
@@ -1670,7 +1735,7 @@ export function generateNextChallenge(
 
   const allowedTypes = MODE_ALLOWED_TYPES[modeId];
   if (allowedTypes && allowedTypes.length > 0) {
-    // In tap_target mode, give green_circle an extra presence (30%) so the signature mechanic feels prominent
+    // In tap_target mode, give green_circle an extra presence (35%) so the signature mechanic feels prominent
     if (modeId === 'tap_target' && lastType !== 'green_circle' && Math.random() < 0.35) {
       return generateGreenCircle(score);
     }

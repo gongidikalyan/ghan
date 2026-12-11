@@ -28,7 +28,7 @@ export const DIFFICULTY_META: Record<
   easy: {
     label: 'Easy',
     speedFactor: 0.9,
-    basePoints: 10,
+    basePoints: 1,
     badgeBg: 'bg-emerald-500/20',
     badgeBorder: 'border-emerald-400/70',
     badgeText: 'text-emerald-300',
@@ -37,7 +37,7 @@ export const DIFFICULTY_META: Record<
   medium: {
     label: 'Medium',
     speedFactor: 1.05,
-    basePoints: 15,
+    basePoints: 1,
     badgeBg: 'bg-amber-500/20',
     badgeBorder: 'border-amber-400/70',
     badgeText: 'text-amber-300',
@@ -46,7 +46,7 @@ export const DIFFICULTY_META: Record<
   hard: {
     label: 'Hard',
     speedFactor: 1.25,
-    basePoints: 20,
+    basePoints: 1,
     badgeBg: 'bg-rose-500/20',
     badgeBorder: 'border-rose-400/70',
     badgeText: 'text-rose-300',
@@ -55,7 +55,7 @@ export const DIFFICULTY_META: Record<
   extreme: {
     label: 'Extreme',
     speedFactor: 1.45,
-    basePoints: 25,
+    basePoints: 1,
     badgeBg: 'bg-purple-500/25',
     badgeBorder: 'border-purple-400/70',
     badgeText: 'text-purple-200',
@@ -89,25 +89,21 @@ export function getDynamicDuration(
 }
 
 /**
- * Calculates arcade points awarded for solving a challenge quickly with streaks.
+ * Flat scoring: every completed challenge awards exactly +1 point.
  */
 export function calculateChallengePoints(
-  difficulty: DifficultyLevel,
-  combo: number,
-  reactionMs: number
+  _difficulty: DifficultyLevel,
+  _combo: number,
+  _reactionMs: number
 ): number {
-  const base = DIFFICULTY_META[difficulty]?.basePoints ?? 10;
-  const speedBonus = Math.max(0, Math.round((Math.max(0, 4000 - reactionMs) / 4000) * 5));
-  const streakBonus = Math.min(20, Math.max(0, combo - 1) * 2);
-  return base + speedBonus + streakBonus;
+  return 1;
 }
 
 /**
  * Returns user-facing difficulty tier information.
  */
 export function getDifficultyInfo(score: number, difficulty: DifficultyLevel = 'easy'): DifficultyInfo {
-  const solvedApprox = Math.floor(score / 15);
-  const multiplier = getSpeedMultiplier(solvedApprox, difficulty);
+  const multiplier = getSpeedMultiplier(score, difficulty);
   const speedLabel = `${multiplier.toFixed(1)}x`;
   const meta = DIFFICULTY_META[difficulty];
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Google Play Games Services v2 Resource IDs for Speed N Tension.
+  How to fill this file (takes ~2 minutes in Google Play Console):
+  1. Go to Google Play Console -> Speed N Tension -> Grow -> Play Games Services -> Setup and management -> Configuration.
+  2. Copy your numeric Project ID into "game_services_project_id".
+  3. Create 2 Leaderboards under Play Games Services -> Leaderboards:
+     - "High Scores" -> paste its ID into "leaderboard_high_scores"
+     - "Daily Challenge" -> paste its ID into "leaderboard_daily_challenge"
+  4. (Optional) Create Achievements and paste their IDs below, or click "Get resources" in Play Console.
+-->
+<resources>
+    <!-- Inactive for current release (planned for next version; saved Play Games Project ID: 32763748590) -->
+    <string name="game_services_project_id" translatable="false">000000000000</string>
+
+    <!-- Leaderboards (paste your CgkI... IDs from Play Console -> Play Games Services -> Leaderboards) -->
+    <string name="leaderboard_high_scores" translatable="false">REPLACE_WITH_HIGH_SCORES_LEADERBOARD_ID</string>
+    <string name="leaderboard_daily_challenge" translatable="false">REPLACE_WITH_DAILY_LEADERBOARD_ID</string>
+
+    <!-- Optional Achievements (paste CgkI... IDs if created in Play Console -> Play Games Services -> Achievements) -->
+    <string name="achievement_clear_10" translatable="false">REPLACE_WITH_ACHIEVEMENT_ID</string>
+    <string name="achievement_clear_25" translatable="false">REPLACE_WITH_ACHIEVEMENT_ID</string>
+    <string name="achievement_clear_50" translatable="false">REPLACE_WITH_ACHIEVEMENT_ID</string>
+    <string name="achievement_clear_100" translatable="false">REPLACE_WITH_ACHIEVEMENT_ID</string>
+    <string name="achievement_streak_10" translatable="false">REPLACE_WITH_ACHIEVEMENT_ID</string>
+    <string name="achievement_streak_25" translatable="false">REPLACE_WITH_ACHIEVEMENT_ID</string>
+    <string name="achievement_runs_10" translatable="false">REPLACE_WITH_ACHIEVEMENT_ID</string>
+    <string name="achievement_daily_1" translatable="false">REPLACE_WITH_ACHIEVEMENT_ID</string>
+</resources>

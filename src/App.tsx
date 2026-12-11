@@ -252,7 +252,8 @@ export default function App() {
         runMistakeCount: mistakes,
         runTotalReactionMs: runTotalReactionMsRef.current,
         modeId: activeModeRef.current,
-        completedDaily,
+        difficulty: activeDifficultyRef.current,
+        completedDaily: completedDaily || (activeModeRef.current !== 'all' && correct > 0),
       });
 
       setLastRunAccuracy(accuracyPct);
@@ -832,12 +833,12 @@ export default function App() {
             onPlayNow={() => {
               soundManager.init();
               soundManager.playTap();
-              setScreen('SELECT_CHALLENGE');
+              startNewRun('all', settings.difficulty);
             }}
             onStartDaily={() => {
               soundManager.init();
               soundManager.playTap();
-              startNewRun('daily', settings.difficulty);
+              setScreen('SELECT_CHALLENGE');
             }}
             onOpenAchievements={() => {
               soundManager.playTap();

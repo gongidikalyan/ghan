@@ -383,6 +383,19 @@ export interface Challenge extends BaseChallenge {
   payload: ChallengePayload;
 }
 
+export interface LeaderboardEntry {
+  id: string;
+  playerName: string;
+  score: number;
+  modeId: ChallengeModeId;
+  difficulty: DifficultyLevel;
+  maxCombo: number;
+  accuracyPct: number;
+  avgTimeSec: string;
+  dateKey: string;
+  createdAt: number;
+}
+
 export interface UserStats {
   bestScore: number;
   gamesPlayed: number;
@@ -397,6 +410,8 @@ export interface UserStats {
   dailyStreak: number;
   unlockedAchievements: string[];
   challengesCompleted: Record<string, number>;
+  playerName: string;
+  leaderboard: LeaderboardEntry[];
 }
 
 export type ColorMode = 'light' | 'dark';

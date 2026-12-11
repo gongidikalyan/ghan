@@ -223,11 +223,11 @@ export const SelectChallengeScreen: React.FC<SelectChallengeScreenProps> = ({
           );
         })}
 
-        {/* Endless Mix (All 211 Mechanics) */}
+        {/* Daily 10-Round Blitz Challenge */}
         {activeFilter === 'all' && (
           <button
             type="button"
-            onClick={() => onSelectMode('all', defaultDifficulty)}
+            onClick={() => onSelectMode('daily', defaultDifficulty)}
             className="w-full text-left rounded-2xl p-3.5 border border-pink-400/45 bg-gradient-to-r from-[#2b145c] via-[#4a145c] to-[#1e1248] shadow-lg shadow-black/30 active:scale-[0.98] transition-all flex items-center gap-3.5 cursor-pointer"
           >
             <div className="w-15 h-15 rounded-2xl bg-gradient-to-br from-orange-400 to-pink-600 shadow-lg shadow-pink-500/35 flex items-center justify-center shrink-0 border border-white/25">
@@ -235,17 +235,17 @@ export const SelectChallengeScreen: React.FC<SelectChallengeScreenProps> = ({
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="text-base font-black font-display text-white leading-tight truncate">
-                All 211 Endless Mix
+                Daily 10-Round Blitz
               </h3>
               <p className="text-xs font-medium text-indigo-100/85 mt-0.5 truncate">
-                Every reflex, timing &amp; brain mechanic shuffled!
+                Same 10 challenges all day · Resets daily!
               </p>
               <div className="mt-2 flex items-center gap-2.5 text-xs">
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold leading-tight bg-pink-500 text-white capitalize">
                   {defaultDifficulty}
                 </span>
                 <span className="font-semibold text-white/90 font-mono-numbers">
-                  Best: {(stats.modeBestScores.all || stats.bestScore).toLocaleString()}
+                  Best: {(stats.modeBestScores.daily || 0).toLocaleString()}
                 </span>
               </div>
             </div>
