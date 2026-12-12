@@ -209,6 +209,15 @@ export default function App() {
       if (metaTheme) metaTheme.setAttribute('content', '#09061b');
       if (metaColorScheme) metaColorScheme.setAttribute('content', 'dark');
     }
+
+    try {
+      const win = window as unknown as {
+        Android?: { setSystemBarTheme?: (light: boolean) => void };
+      };
+      win.Android?.setSystemBarTheme?.(isLight);
+    } catch {
+      // Ignore on web browsers
+    }
   }, [isLight]);
 
   // Re-awaken WebAudio when returning from native ads or app background
@@ -763,10 +772,16 @@ export default function App() {
 
   return (
     <div
-      className={`fixed inset-0 w-full h-full flex flex-col items-center justify-between overflow-hidden select-none font-sans ${
+      className={`fixed inset-0 w-full h-[100dvh] flex flex-col items-center justify-between overflow-hidden select-none font-sans ${
         isLight ? 'bg-[#f5f3ff] text-slate-900' : 'bg-[#09061b] text-slate-100'
       }`}
-      style={{ backgroundColor: isLight ? '#f5f3ff' : '#09061b' }}
+      style={{
+        backgroundColor: isLight ? '#f5f3ff' : '#09061b',
+        paddingTop: 'env(safe-area-inset-top, 0px)',
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        paddingLeft: 'env(safe-area-inset-left, 0px)',
+        paddingRight: 'env(safe-area-inset-right, 0px)',
+      }}
     >
       {/* Background ambient neon lighting & diagonal energy speed-streaks */}
       <div

@@ -10,6 +10,11 @@ import android.util.Log;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import androidx.annotation.NonNull;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
@@ -36,7 +41,10 @@ public class MainActivity extends BridgeActivity {
     private static final String LIVE_AD_UNIT_ID = "ca-app-pub-5776267944392683/8620193138";
     private static final String LIVE_REWARDED_AD_UNIT_ID = "ca-app-pub-5776267944392683/7428238224";
 
-    private static final int LIGHT_BG_COLOR = Color.parseColor("#09061b");
+    private static final int DARK_BG_COLOR = Color.parseColor("#09061b");
+    private static final int LIGHT_THEME_BG_COLOR = Color.parseColor("#f5f3ff");
+    private int mCurrentBgColor = DARK_BG_COLOR;
+    private boolean mIsLightTheme = false;
 
     private InterstitialAd mInterstitialAd;
     private boolean mIsLoadingAd = false;
@@ -66,9 +74,9 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Enforce hardware acceleration and light background before activity initialization
+        // Enforce hardware acceleration and dark background before activity initialization
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
-        getWindow().setBackgroundDrawable(new ColorDrawable(LIGHT_BG_COLOR));
+        getWindow().setBackgroundDrawable(new ColorDrawable(mCurrentBgColor));
 
         super.onCreate(savedInstanceState);
 
@@ -76,6 +84,7 @@ public class MainActivity extends BridgeActivity {
             android.webkit.WebView.setWebContentsDebuggingEnabled(true);
         }
 
+        setupSystemBarInsets();
         applyLightBackgrounds();
 
         // Initialize MobileAds on main UI thread as required by AdMob SDK
@@ -125,24 +134,70 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void setupSystemBarInsets() {
+        View content = findViewById(android.R.id.content);
+        if (content != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(content, (view, windowInsets) -> {
+                Insets bars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                        | WindowInsetsCompat.Type.displayCutout()
+                        | WindowInsetsCompat.Type.ime()
+                );
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                view.setBackgroundColor(mCurrentBgColor);
+                return WindowInsetsCompat.CONSUMED;
+            });
+            ViewCompat.requestApplyInsets(content);
+        }
+        applySystemBarAppearance();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applySystemBarAppearance() {
+        try {
+            getWindow().setStatusBarColor(mCurrentBgColor);
+            getWindow().setNavigationBarColor(mCurrentBgColor);
+            if (getWindow().getDecorView() != null) {
+                WindowInsetsControllerCompat controller =
+                    WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                if (controller != null) {
+                    controller.setAppearanceLightStatusBars(mIsLightTheme);
+                    controller.setAppearanceLightNavigationBars(mIsLightTheme);
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Unable to update system bar appearance", e);
+        }
+    }
+
+    @JavascriptInterface
+    public void setSystemBarTheme(final boolean isLight) {
+        runOnUiThread(() -> {
+            mIsLightTheme = isLight;
+            mCurrentBgColor = isLight ? LIGHT_THEME_BG_COLOR : DARK_BG_COLOR;
+            applyLightBackgrounds();
+            applySystemBarAppearance();
+        });
+    }
+
     private void applyLightBackgrounds() {
-        getWindow().setBackgroundDrawable(new ColorDrawable(LIGHT_BG_COLOR));
+        getWindow().setBackgroundDrawable(new ColorDrawable(mCurrentBgColor));
         if (getWindow().getDecorView() != null) {
-            getWindow().getDecorView().setBackgroundColor(LIGHT_BG_COLOR);
+            getWindow().getDecorView().setBackgroundColor(mCurrentBgColor);
         }
 
         View content = findViewById(android.R.id.content);
         if (content != null) {
-            content.setBackgroundColor(LIGHT_BG_COLOR);
+            content.setBackgroundColor(mCurrentBgColor);
         }
 
         if (bridge != null && bridge.getWebView() != null) {
-            bridge.getWebView().setBackgroundColor(LIGHT_BG_COLOR);
+            bridge.getWebView().setBackgroundColor(mCurrentBgColor);
             bridge.getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
             bridge.getWebView().setVerticalScrollBarEnabled(false);
             bridge.getWebView().setHorizontalScrollBarEnabled(false);
             if (bridge.getWebView().getParent() instanceof View) {
-                ((View) bridge.getWebView().getParent()).setBackgroundColor(LIGHT_BG_COLOR);
+                ((View) bridge.getWebView().getParent()).setBackgroundColor(mCurrentBgColor);
             }
             if (!mInterfaceAttached) {
                 mInterfaceAttached = true;
